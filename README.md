@@ -8,9 +8,11 @@ A one-page shop where every element's locators change on **every page load**, so
 
 - `id`, `class`, `name` and the test attribute (`data-testid` / `data-test` / `data-qa` / `data-cy` / `data-automation-id`)
 - Element tag: a button may be a `<button>`, `<input type="button">`, `<div role="button">` or `<a role="button">`
+- An invisible character (word joiner / zero-width joiner / non-joiner) inside every word of every label, placeholder and button, at a new spot each load. The page still reads "Log in", but locators recorded by text, role + name, label or placeholder stop matching. (Playwright strips `\u200b` and `\u00ad` when matching, so those two are not used.)
+- No fixed `aria-label`; buttons are sometimes plain `<div>`/`<span>`/`<a>` with no `role`
 - DOM depth (0–3 random wrapper elements), product order, button order, page alignment and accent colour
 
-Visible text never changes: the labels are always **Username** and **Password**, and the buttons are always **Log in**, **Add to cart**, **Cart (n)** and **Place order**. The heading **"Order confirmed"** is fixed too, so the final assertion always has a stable target.
+What you see never changes: the labels are always **Username** and **Password**, and the buttons are always **Log in**, **Add to cart**, **Cart (n)** and **Place order**. The heading **"Order confirmed"** is fixed too, so the final assertion always has a stable target.
 
 Open **Auto-heal inspector** at the bottom of the page to see this load's locators next to the previous load's (struck through).
 

@@ -85,6 +85,18 @@
   function int(n) { return Math.floor(rnd() * n); }
   function shuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = int(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function token(n) { var s = "", c = "abcdefghijklmnopqrstuvwxyz0123456789"; for (var i = 0; i < n; i++) s += c[int(c.length)]; return s; }
+  // Invisible characters Playwright does NOT strip when matching text (it strips \u200b and \u00ad).
+  // One goes inside every word, at a new position each load, so the label looks identical
+  // but recorded text / role-name / label / placeholder locators stop matching.
+  var INVIS = ["\u2060", "\u200C", "\u200D"];
+  function inv(str) {
+    if (stable) return str;
+    return str.split(" ").map(function (w) {
+      if (w.length < 2) return w;
+      var at = 1 + int(w.length - 1);
+      return w.slice(0, at) + pick(INVIS) + w.slice(at);
+    }).join(" ");
+  }
   var prefixes = ["fld", "el", "ctl", "x", "w", "inp", "c", "ux", "node", "cmp"];
   function rid(base) { return pick(prefixes) + pick(["-", "_", ""]) + (rnd() < 0.5 ? base + "-" : "") + token(4 + int(4)); }
   function rcls() { var out = []; for (var i = 0, n = 1 + int(3); i < n; i++) out.push(pick(["css", "sc", "jsx", "mui", "tw", "c"]) + "-" + token(5)); return out.join(" "); }
@@ -130,14 +142,15 @@
 
   // a clickable control whose TAG changes per load: button / input / div role=button / a
   function control(label, base, onClick, extraClass) {
-    var kind = pick(["button", "button", "input", "div", "a"]);
+    var kind = pick(["button", "input", "div", "span", "a"]);
+    var shown = inv(label);
     var el;
-    if (kind === "button") { el = h("button", { type: "button", text: label }); }
-    else if (kind === "input") { el = h("input", { type: "button", value: label }); }
-    else if (kind === "div") { el = h("div", { role: "button", tabindex: "0", text: label }); }
-    else { el = h("a", { href: "#", role: "button", text: label }); }
+    if (kind === "button") { el = h("button", { type: "button", text: shown }); }
+    else if (kind === "input") { el = h("input", { type: "button", value: shown }); }
+    else if (kind === "div") { el = h("div", { tabindex: "0", text: shown }); if (rnd() < 0.5) el.setAttribute("role", "button"); }
+    else if (kind === "span") { el = h("span", { tabindex: "0", text: shown }); }
+    else { el = h("a", { href: "#", text: shown }); if (rnd() < 0.5) el.setAttribute("role", "button"); }
     el.className = "btn " + (extraClass || "");
-    el.setAttribute("aria-label", label);
     mutate(el, base);
     el.addEventListener("click", function (e) { e.preventDefault(); onClick(); });
     el.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && el.tagName !== "BUTTON" && el.tagName !== "INPUT") { e.preventDefault(); onClick(); } });
@@ -149,9 +162,8 @@
     var input = h("input", { type: type, autocomplete: "off" });
     mutate(input, base);
     input.name = pick(["", "f_", "q", "in_"]) + token(6);
-    input.placeholder = pick(placeholderOpts);
-    input.setAttribute("aria-label", labelText);
-    var lab = h("label", { for: input.id, text: labelText });
+    input.placeholder = inv(pick(placeholderOpts));
+    var lab = h("label", { for: input.id, text: inv(labelText) });
     var box = h("div", { class: "field" }, [lab, input]);
     return { box: wrap(box), input: input, label: labelText };
   }
@@ -232,9 +244,8 @@
     var cartBtnLabelBase = pick(COPY.cart);
     var cartBtn = tag("Cart button", control(cartBtnLabelBase + " (" + state.cart.length + ")", "cart-btn", renderCart, "ghost"));
     function refreshCart() {
-      var t = cartBtnLabelBase + " (" + state.cart.length + ")";
+      var t = inv(cartBtnLabelBase) + " (" + state.cart.length + ")";
       if (cartBtn.tagName === "INPUT") cartBtn.value = t; else cartBtn.textContent = t;
-      cartBtn.setAttribute("aria-label", t);
     }
     var bar = h("div", { class: "bar" }, [h("h2", { text: pick(COPY.shopTitle) }), wrap(cartBtn)]);
     panel.appendChild(bar);
@@ -251,7 +262,7 @@
         refreshCart();
         add.setAttribute("aria-pressed", "true");
       });
-      add.setAttribute("aria-label", addLabel + " " + prod.name);
+      add.setAttribute("aria-label", inv(addLabel + " " + prod.name));
       if (prod.name === "Wireless Mouse") tag("Add to cart (Wireless Mouse)", add);
       var bits = [h("div", { class: "emoji", text: prod.emoji }), h("div", { class: "name", text: prod.name }), h("div", { class: "price", text: "$" + prod.price })];
       bits.forEach(function (b) { card.appendChild(b); });
@@ -307,13 +318,13 @@
   var info = document.getElementById("variant-info");
   info.innerHTML = "";
   info.appendChild(h("span", {}, ["Layout variant ", h("code", { text: String(seed) })]));
-  info.appendChild(h("span", { text: stable ? "Stable mode: locators fixed" : "IDs, classes, tags and order change on every load" }));
+  info.appendChild(h("span", { text: stable ? "Stable mode: locators fixed" : "IDs, classes, tags, order and hidden text characters change on every load" }));
   var nextLink = h("a", { href: location.pathname, text: "New variant ↻" });
   info.appendChild(nextLink);
 
   function describe(el) {
     var testAttr = ["data-testid", "data-test", "data-qa", "data-cy", "data-automation-id"].filter(function (a) { return el.hasAttribute(a); })[0];
-    var text = el.tagName === "INPUT" ? (el.value || el.placeholder) : el.textContent.trim();
+    var text = (el.tagName === "INPUT" ? (el.value || el.placeholder) : el.textContent.trim()).replace(/[\u2060\u200C\u200D]/g, "·");
     var depth = 0, n = el; while (n && n !== document.body) { depth++; n = n.parentElement; }
     return {
       tag: el.tagName.toLowerCase() + (el.getAttribute("role") ? '[role="' + el.getAttribute("role") + '"]' : "") + (el.tagName === "INPUT" ? '[type="' + el.type + '"]' : ""),
@@ -348,7 +359,7 @@
       }
       t.appendChild(h("tr", {}, [h("td", { text: r.key }), cell("tag"), cell("id"), cell("test"), cell("text"), cell("depth")]));
     });
-    body.appendChild(h("p", { text: "Struck-through values are what this element looked like on your previous load in this browser. A test that recorded those locators has to self-heal to find the element now." }));
+    body.appendChild(h("p", { text: "Struck-through values are what this element looked like on your previous load in this browser. A · marks an invisible character hidden inside the visible label. A test that recorded those locators has to self-heal to find the element now." }));
     body.appendChild(t);
     var merged = {}; for (var k in last) merged[k] = last[k]; for (var s in seen) merged[s] = seen[s];
     try { sessionStorage.setItem(STORE, JSON.stringify(merged)); } catch (e) {}

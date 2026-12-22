@@ -1,6 +1,6 @@
 # kane-autoheal-demo
 
-One-page demo shop for showing Kane AI auto-heal. Every load randomizes ids, classes, names, test attributes, element tags, DOM depth and order. Visible text is fixed by user request (2026-12-22): labels Username/Password, buttons "Log in", "Add to cart", "Cart (n)", "Place order", heading "Order confirmed". README has the demo test steps.
+One-page demo shop for showing Kane AI auto-heal. Every load randomizes ids, classes, names, test attributes, element tags, DOM depth and order. Visible text is fixed by user request (2026-12-22): labels Username/Password, buttons "Log in", "Add to cart", "Cart (n)", "Place order", heading "Order confirmed". To still force healing, each load hides an invisible char (U+2060/U+200C/U+200D, not U+200B/U+00AD which Playwright strips) inside every word of labels/placeholders/buttons and drops aria-labels/roles, so recorded text/role/label locators break. README has the demo test steps.
 
 - Live: https://ayushkumar-glitch.github.io/kane-autoheal-demo/ (GitHub Pages from `main`, root)
 - Account: `ayushkumar-glitch` (LambdaTest work demo). Push with that account's token via an inline credential helper; the default helper logs in as the personal account.
@@ -14,3 +14,4 @@ One-page demo shop for showing Kane AI auto-heal. Every load randomizes ids, cla
 ## Session log
 - 2026-12-22: Created the repo and live page; verified the flow on the live site.
 - 2026-12-22: Fixed all visible wording (button always "Log in"); only hidden locators vary now.
+- 2026-12-22: Kane run did not heal: it recorded role=button name "Log in", which matched every load. Added per-load invisible chars + random roles; verified with playwright-core that role/text/label/placeholder locators find 0 on random loads and the flow still completes.

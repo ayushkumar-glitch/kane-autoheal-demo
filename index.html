@@ -93,10 +93,10 @@
     if (stable) return str;
     return str.split(" ").map(function (w) {
       if (w.length < 2) return w;
-      for (var k = 0, n = 1 + int(2); k < n; k++) {
-        var at = int(w.length + 1);
-        w = w.slice(0, at) + pick(INVIS) + w.slice(at);
-      }
+      // first one strictly inside the word, so "Password" is never left whole as a substring
+      var at = 1 + int(w.length - 1);
+      w = w.slice(0, at) + pick(INVIS) + w.slice(at);
+      if (rnd() < 0.5) { at = int(w.length + 1); w = w.slice(0, at) + pick(INVIS) + w.slice(at); }
       return w;
     }).join(" ");
   }

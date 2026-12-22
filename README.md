@@ -10,6 +10,11 @@ A one-page shop where every element's locators change on **every page load**, so
 - Element tag: a button may be a `<button>`, `<input type="button">`, `<div role="button">` or `<a role="button">`
 - An invisible character (word joiner / zero-width joiner / non-joiner) inside every word of every label, placeholder and button, at a new spot each load. The page still reads "Log in", but locators recorded by text, role + name, label or placeholder stop matching. (Playwright strips `\u200b` and `\u00ad` when matching, so those two are not used.)
 - No fixed `aria-label`; buttons are sometimes plain `<div>`/`<span>`/`<a>` with no `role`
+- Every CSS class name (`btn`, `field`, `panel`, `product`…) is renamed each load and the stylesheet is rewritten to match
+- Username input type (`text` / `email` / `search`); the password field is sometimes a masked `type="text"` box, so `input[type=password]` breaks
+- 1–3 hidden decoy inputs/buttons, so index XPaths like `(//input)[2]` shift
+- The whole form moves on screen, so a click recorded by position misses
+- Hidden characters also go into headings and product names (not into "Order confirmed")
 - DOM depth (0–3 random wrapper elements), product order, button order, page alignment and accent colour
 
 What you see never changes: the labels are always **Username** and **Password**, and the buttons are always **Log in**, **Add to cart**, **Cart (n)** and **Place order**. The heading **"Order confirmed"** is fixed too, so the final assertion always has a stable target.

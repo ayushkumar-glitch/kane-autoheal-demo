@@ -93,10 +93,23 @@
     if (stable) return str;
     return str.split(" ").map(function (w) {
       if (w.length < 2) return w;
-      var at = 1 + int(w.length - 1);
-      return w.slice(0, at) + pick(INVIS) + w.slice(at);
+      for (var k = 0, n = 1 + int(2); k < n; k++) {
+        var at = int(w.length + 1);
+        w = w.slice(0, at) + pick(INVIS) + w.slice(at);
+      }
+      return w;
     }).join(" ");
   }
+  var SEM = ["btn", "full", "ghost", "field", "panel", "wide", "sub", "row", "error", "hint", "bar",
+             "grid", "product", "emoji", "name", "price", "cart", "actions", "ok", "big"];
+  var C = {};
+  SEM.forEach(function (k) { C[k] = stable ? k : pick(["c", "s", "x", "u", "k"]) + token(5 + int(3)); });
+  function cls(str) { return str.split(/\s+/).filter(Boolean).map(function (k) { return C[k] || k; }).join(" "); }
+  (function () {
+    var st = document.querySelector("style");
+    var re = new RegExp("\\.(" + SEM.join("|") + ")(?![\\w-])", "g");
+    st.textContent = st.textContent.replace(re, function (_, k) { return "." + C[k]; });
+  })();
   var prefixes = ["fld", "el", "ctl", "x", "w", "inp", "c", "ux", "node", "cmp"];
   function rid(base) { return pick(prefixes) + pick(["-", "_", ""]) + (rnd() < 0.5 ? base + "-" : "") + token(4 + int(4)); }
   function rcls() { var out = []; for (var i = 0, n = 1 + int(3); i < n; i++) out.push(pick(["css", "sc", "jsx", "mui", "tw", "c"]) + "-" + token(5)); return out.join(" "); }
@@ -133,7 +146,7 @@
     var el = document.createElement(tagName);
     if (attrs) for (var k in attrs) {
       if (k === "text") el.textContent = attrs[k];
-      else if (k === "class") el.className = attrs[k];
+      else if (k === "class") el.className = cls(attrs[k]);
       else el.setAttribute(k, attrs[k]);
     }
     (children || []).forEach(function (c) { if (c) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
@@ -150,7 +163,7 @@
     else if (kind === "div") { el = h("div", { tabindex: "0", text: shown }); if (rnd() < 0.5) el.setAttribute("role", "button"); }
     else if (kind === "span") { el = h("span", { tabindex: "0", text: shown }); }
     else { el = h("a", { href: "#", text: shown }); if (rnd() < 0.5) el.setAttribute("role", "button"); }
-    el.className = "btn " + (extraClass || "");
+    el.className = cls("btn " + (extraClass || ""));
     mutate(el, base);
     el.addEventListener("click", function (e) { e.preventDefault(); onClick(); });
     el.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && el.tagName !== "BUTTON" && el.tagName !== "INPUT") { e.preventDefault(); onClick(); } });
@@ -159,7 +172,11 @@
 
   function field(labels, base, type, placeholderOpts) {
     var labelText = pick(labels);
-    var input = h("input", { type: type, autocomplete: "off" });
+    var realType = type;
+    if (!stable && type === "text") realType = pick(["text", "email", "search"]);
+    if (!stable && type === "password" && rnd() < 0.5) realType = "text";
+    var input = h("input", { type: realType, autocomplete: "off" });
+    if (type === "password" && realType !== "password") input.style.webkitTextSecurity = "disc";
     mutate(input, base);
     input.name = pick(["", "f_", "q", "in_"]) + token(6);
     input.placeholder = inv(pick(placeholderOpts));
@@ -195,6 +212,12 @@
   var stage = document.getElementById("stage");
   document.documentElement.style.setProperty("--accent", pick(COPY.accents));
   stage.style.justifyContent = pick(["flex-start", "center", "flex-end"]);
+  if (!stable) {
+    // move the whole form so a click recorded by screen position misses
+    stage.style.paddingTop = (8 + int(150)) + "px";
+    stage.style.paddingLeft = (12 + int(200)) + "px";
+    stage.style.paddingRight = (12 + int(200)) + "px";
+  }
 
   function clear() { stage.innerHTML = ""; registry = []; }
 
@@ -203,7 +226,7 @@
     clear();
     var panel = h("div", { class: "panel" });
     mutate(panel, "login-card");
-    var title = h("h1", { text: pick(COPY.loginTitle) });
+    var title = h("h1", { text: inv(pick(COPY.loginTitle)) });
     var sub = h("p", { class: "sub", text: "Use the demo account shown below." });
     var u = field(COPY.user, "username", "text", COPY.userPh);
     var p = field(COPY.pass, "password", "password", COPY.passPh);
@@ -230,6 +253,14 @@
     // username always before password, but decoy row moves around
     var body = rnd() < 0.5 ? [u.box, p.box, row, wrap(btn)] : [u.box, p.box, wrap(btn), row];
     parts = parts.concat(body);
+    if (!stable) {
+      // hidden decoys shift index-based XPaths like (//input)[2] or (//button)[1]
+      for (var d = 0, nd = 1 + int(3); d < nd; d++) {
+        var decoy = rnd() < 0.5 ? h("input", { type: "hidden", name: token(6), value: token(4) })
+                                : h("button", { type: "button", tabindex: "-1", "aria-hidden": "true", style: "display:none" });
+        parts.splice(2 + int(parts.length - 1), 0, decoy);
+      }
+    }
     parts.push(h("div", { class: "hint", text: "Demo login: username kane, password autoheal" }));
     parts.forEach(function (x) { panel.appendChild(x); });
     stage.appendChild(wrap(panel));
@@ -247,7 +278,7 @@
       var t = inv(cartBtnLabelBase) + " (" + state.cart.length + ")";
       if (cartBtn.tagName === "INPUT") cartBtn.value = t; else cartBtn.textContent = t;
     }
-    var bar = h("div", { class: "bar" }, [h("h2", { text: pick(COPY.shopTitle) }), wrap(cartBtn)]);
+    var bar = h("div", { class: "bar" }, [h("h2", { text: inv(pick(COPY.shopTitle)) }), wrap(cartBtn)]);
     panel.appendChild(bar);
     panel.appendChild(h("p", { class: "sub", text: "Hi kane, pick something to buy." }));
 
@@ -264,7 +295,7 @@
       });
       add.setAttribute("aria-label", inv(addLabel + " " + prod.name));
       if (prod.name === "Wireless Mouse") tag("Add to cart (Wireless Mouse)", add);
-      var bits = [h("div", { class: "emoji", text: prod.emoji }), h("div", { class: "name", text: prod.name }), h("div", { class: "price", text: "$" + prod.price })];
+      var bits = [h("div", { class: "emoji", text: prod.emoji }), h("div", { class: "name", text: inv(prod.name) }), h("div", { class: "price", text: "$" + prod.price })];
       bits.forEach(function (b) { card.appendChild(b); });
       card.appendChild(wrap(add));
       grid.appendChild(wrap(card));
@@ -279,7 +310,7 @@
     clear();
     var panel = h("div", { class: "panel" });
     mutate(panel, "cart");
-    panel.appendChild(h("h2", { text: "Your cart" }));
+    panel.appendChild(h("h2", { text: inv("Your cart") }));
     if (!state.cart.length) {
       panel.appendChild(h("p", { class: "sub", text: "Your cart is empty." }));
       panel.appendChild(control("Back to products", "back", renderShop, "ghost"));
@@ -288,7 +319,7 @@
     var tbl = h("table", { class: "cart" });
     tbl.appendChild(h("tr", {}, [h("th", { text: "Item" }), h("th", { text: "Price" })]));
     var total = 0;
-    state.cart.forEach(function (p) { total += p.price; tbl.appendChild(h("tr", {}, [h("td", { text: p.name }), h("td", { text: "$" + p.price })])); });
+    state.cart.forEach(function (p) { total += p.price; tbl.appendChild(h("tr", {}, [h("td", { text: inv(p.name) }), h("td", { text: "$" + p.price })])); });
     tbl.appendChild(h("tr", {}, [h("th", { text: "Total" }), h("th", { text: "$" + total })]));
     panel.appendChild(tbl);
     var place = tag("Place order button", control(pick(COPY.place), "place-order", renderDone));
@@ -318,7 +349,7 @@
   var info = document.getElementById("variant-info");
   info.innerHTML = "";
   info.appendChild(h("span", {}, ["Layout variant ", h("code", { text: String(seed) })]));
-  info.appendChild(h("span", { text: stable ? "Stable mode: locators fixed" : "IDs, classes, tags, order and hidden text characters change on every load" }));
+  info.appendChild(h("span", { text: stable ? "Stable mode: locators fixed" : "IDs, classes, tags, input types, order, position and hidden text characters change on every load" }));
   var nextLink = h("a", { href: location.pathname, text: "New variant ↻" });
   info.appendChild(nextLink);
 

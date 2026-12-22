@@ -1,0 +1,15 @@
+# kane-autoheal-demo
+
+One-page demo shop for showing Kane AI auto-heal. Every load randomizes ids, classes, names, test attributes, element tags, button/label text, DOM depth and order; "Order confirmed" heading is fixed for the assertion. README has the demo test steps.
+
+- Live: https://ayushkumar-glitch.github.io/kane-autoheal-demo/ (GitHub Pages from `main`, root)
+- Account: `ayushkumar-glitch` (LambdaTest work demo). Push with that account's token via an inline credential helper; the default helper logs in as the personal account.
+- URL modes: `/` random each load, `?stable` fixed, `?seed=N` replay one variant.
+- Check: drive the flow in headless Chrome over CDP on a few loads before pushing.
+
+## Status
+- Done: page built, pushed, Pages live, flow checked on the live URL (random + stable + wrong password).
+- Pending (user): author the Kane AI test on the live URL and rerun it to show healing.
+
+## Session log
+- 2026-12-22: Created the repo and live page; verified the flow on the live site.

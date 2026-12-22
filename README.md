@@ -8,11 +8,9 @@ A one-page shop where every element's locators change on **every page load**, so
 
 - `id`, `class`, `name` and the test attribute (`data-testid` / `data-test` / `data-qa` / `data-cy` / `data-automation-id`)
 - Element tag: a button may be a `<button>`, `<input type="button">`, `<div role="button">` or `<a role="button">`
-- Visible text, with the same meaning in different words: "Sign in" / "Log in" / "Login", "Add to cart" / "Add to bag", "Place order" / "Checkout" / "Confirm order"
-- Field labels and placeholders ("Username" / "Login ID" / "Username or email")
 - DOM depth (0–3 random wrapper elements), product order, button order, page alignment and accent colour
 
-The confirmation heading **"Order confirmed"** never changes, so the final assertion always has a stable target.
+Visible text never changes: the labels are always **Username** and **Password**, and the buttons are always **Log in**, **Add to cart**, **Cart (n)** and **Place order**. The heading **"Order confirmed"** is fixed too, so the final assertion always has a stable target.
 
 Open **Auto-heal inspector** at the bottom of the page to see this load's locators next to the previous load's (struck through).
 
@@ -29,7 +27,7 @@ Open **Auto-heal inspector** at the bottom of the page to see this load's locato
 1. Author a test on `https://ayushkumar-glitch.github.io/kane-autoheal-demo/` with these steps:
    1. Enter `kane` in the Username field
    2. Enter `autoheal` in the Password field
-   3. Click Sign in
+   3. Click Log in
    4. Click Add to cart for Wireless Mouse
    5. Click the Cart button
    6. Click Place order

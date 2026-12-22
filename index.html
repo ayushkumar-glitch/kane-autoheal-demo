@@ -158,16 +158,17 @@
 
   // ---------- variant copy (same meaning, different words) ----------
   var COPY = {
-    loginTitle: ["Sign in to your account", "Welcome back", "Log in to continue", "Member login"],
-    user: ["Username", "User name", "Login ID", "Username or email"],
-    userPh: ["Enter username", "e.g. kane", "Your username", "username"],
-    pass: ["Password", "Your password", "Passcode", "Account password"],
-    passPh: ["Enter password", "••••••••", "Your password", "password"],
-    signIn: ["Sign in", "Log in", "Login", "Sign In", "Log In"],
-    add: ["Add to cart", "Add to Cart", "Add to bag", "Add item to cart", "+ Add to cart"],
-    cart: ["Cart", "View cart", "My cart", "Go to cart", "Shopping cart"],
-    place: ["Place order", "Checkout", "Complete purchase", "Confirm order", "Place Order"],
-    shopTitle: ["Products", "Shop", "Our products", "Catalog"],
+    // visible text is fixed on purpose: only hidden locators change between loads
+    loginTitle: ["Log in to your account"],
+    user: ["Username"],
+    userPh: ["Enter username"],
+    pass: ["Password"],
+    passPh: ["Enter password"],
+    signIn: ["Log in"],
+    add: ["Add to cart"],
+    cart: ["Cart"],
+    place: ["Place order"],
+    shopTitle: ["Products"],
     accents: ["#4f46e5", "#0e7490", "#be185d", "#15803d", "#b45309", "#7c3aed", "#1d4ed8"]
   };
 
@@ -206,7 +207,7 @@
     [u.input, p.input].forEach(function (i) { i.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); }); });
 
     var signLabel = pick(COPY.signIn);
-    var btn = tag("Sign in button", control(signLabel, "login-btn", submit, "full"));
+    var btn = tag("Log in button", control(signLabel, "login-btn", submit, "full"));
     var forgot = h("a", { href: "#", text: "Forgot password?" });
     forgot.addEventListener("click", function (e) { e.preventDefault(); });
     var remember = h("label", {}, [h("input", { type: "checkbox" }), " Remember me"]);
@@ -306,7 +307,7 @@
   var info = document.getElementById("variant-info");
   info.innerHTML = "";
   info.appendChild(h("span", {}, ["Layout variant ", h("code", { text: String(seed) })]));
-  info.appendChild(h("span", { text: stable ? "Stable mode: locators fixed" : "IDs, classes, tags, text and order change on every load" }));
+  info.appendChild(h("span", { text: stable ? "Stable mode: locators fixed" : "IDs, classes, tags and order change on every load" }));
   var nextLink = h("a", { href: location.pathname, text: "New variant ↻" });
   info.appendChild(nextLink);
 

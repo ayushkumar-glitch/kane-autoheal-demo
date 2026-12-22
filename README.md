@@ -9,7 +9,7 @@ A one-page shop where every element's locators change on **every page load**, so
 - `id`, `class`, `name` and the test attribute (`data-testid` / `data-test` / `data-qa` / `data-cy` / `data-automation-id`)
 - Element tag: a button may be a `<button>`, `<input type="button">`, `<div role="button">` or `<a role="button">`
 - An invisible character (word joiner / zero-width joiner / non-joiner) inside every word of every label, placeholder and button, at a new spot each load. The page still reads "Log in", but locators recorded by text, role + name, label or placeholder stop matching. (Playwright strips `\u200b` and `\u00ad` when matching, so those two are not used.)
-- No fixed `aria-label`; buttons are sometimes plain `<div>`/`<span>`/`<a>` with no `role`
+- No fixed `aria-label`; each button gets a random ARIA role every load (`button` / `link` / `menuitem` / `tab` / none), independent of its tag
 - Every CSS class name (`btn`, `field`, `panel`, `product`…) is renamed each load and the stylesheet is rewritten to match
 - Username input type (`text` / `email` / `search`); the password field is sometimes a masked `type="text"` box, so `input[type=password]` breaks
 - 1–3 hidden decoy inputs/buttons, so index XPaths like `(//input)[2]` shift

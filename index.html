@@ -155,14 +155,18 @@
 
   // a clickable control whose TAG changes per load: button / input / div role=button / a
   function control(label, base, onClick, extraClass) {
-    var kind = pick(["button", "input", "div", "span", "a"]);
+    // ARIA role is picked independently of the tag, so role-based locators
+    // (getByRole('button', ...)) break too: button / link / menuitem / tab / none
+    var role = stable ? "button" : pick(["button", "link", "menuitem", "tab", "none"]);
+    var kind = role === "none" ? pick(["div", "span"]) : pick(["button", "input", "div", "span", "a"]);
     var shown = inv(label);
     var el;
     if (kind === "button") { el = h("button", { type: "button", text: shown }); }
     else if (kind === "input") { el = h("input", { type: "button", value: shown }); }
-    else if (kind === "div") { el = h("div", { tabindex: "0", text: shown }); if (rnd() < 0.5) el.setAttribute("role", "button"); }
+    else if (kind === "div") { el = h("div", { tabindex: "0", text: shown }); }
     else if (kind === "span") { el = h("span", { tabindex: "0", text: shown }); }
-    else { el = h("a", { href: "#", text: shown }); if (rnd() < 0.5) el.setAttribute("role", "button"); }
+    else { el = h("a", { href: "#", text: shown }); }
+    if (role !== "none") el.setAttribute("role", role);
     el.className = cls("btn " + (extraClass || ""));
     mutate(el, base);
     el.addEventListener("click", function (e) { e.preventDefault(); onClick(); });

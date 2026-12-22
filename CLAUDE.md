@@ -16,3 +16,4 @@ One-page demo shop for showing Kane AI auto-heal. Every load randomizes ids, cla
 - 2026-12-22: Fixed all visible wording (button always "Log in"); only hidden locators vary now.
 - 2026-12-22: Kane run did not heal: it recorded role=button name "Log in", which matched every load. Added per-load invisible chars + random roles; verified with playwright-core that role/text/label/placeholder locators find 0 on random loads and the flow still completes.
 - 2026-12-22: User reported still no heal (no Kane code shared yet). Also randomized class names (stylesheet rewritten per load), input types, masked-text password, hidden decoys, form position, and hidden chars in headings/product names. Probed id/class/tag/position/type/index/role/text/label: all change across random loads; flow still completes.
+- 2026-12-22: User saw Kane builds locators from role too; button role is now picked per load from button/link/menuitem/tab/none, independent of tag.
